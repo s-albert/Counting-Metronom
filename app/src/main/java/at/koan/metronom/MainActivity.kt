@@ -1,49 +1,175 @@
-package at.koan.metronom;
-import android.app.*;
-import android.os.*;
-import android.media.*;
-import android.view.*;
-import android.widget.*;
-public class MainActivity extends Activity {
- final Handler handler=new Handler(); int bpm=120,beats=4,position; long next,tap; boolean running;
- final boolean[][] pattern=new boolean[2][16]; 
- BeatAudio audio; TextView display,tempo; Button start;
- final Runnable pulse=new Runnable(){public void run(){
-  if(!running)return;
-  display.setText(Integer.toString(position+1));
-  audio.beat(position,pattern[0][position],pattern[1][position]);
-  
-  position=(position+1)%beats; next+=60000L/bpm;
-  handler.postAtTime(this,Math.max(next,SystemClock.uptimeMillis()+1));
- }};
- public void onCreate(Bundle state){super.onCreate(state);
-  var prefs=getPreferences(0); bpm=prefs.getInt("bpm",120); beats=prefs.getInt("beats",4);
-  
-  setVolumeControlStream(AudioManager.STREAM_MUSIC);
-  LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(24,48,24,24);
-  root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(24,i.getSystemWindowInsetTop()+24,24,i.getSystemWindowInsetBottom()+24);return i;});
-  ScrollView scroll=new ScrollView(this);scroll.addView(root);setContentView(scroll);
-  TextView title=new TextView(this);title.setText("Metronom");title.setTextSize(32);root.addView(title);
-  tempo=new TextView(this);tempo.setTextSize(24);root.addView(tempo);
-  SeekBar slider=new SeekBar(this);slider.setMax(280);slider.setProgress(bpm-20);root.addView(slider);
-  slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar s,int p,boolean u){bpm=p+20;refresh();}public void onStartTrackingTouch(SeekBar s){}public void onStopTrackingTouch(SeekBar s){}});
-  Button tapButton=new Button(this);tapButton.setText("Tap tempo");root.addView(tapButton);tapButton.setOnClickListener(v->{long now=SystemClock.elapsedRealtime();long delta=now-tap;if(delta>=200&&delta<=3000)slider.setProgress((int)(60000/delta)-20);tap=now;});
-  TextView meter=new TextView(this);meter.setText("Beats per bar");root.addView(meter);
-  NumberPicker count=new NumberPicker(this);count.setMinValue(1);count.setMaxValue(16);count.setValue(beats);root.addView(count);count.setOnValueChangedListener((p,o,n)->{beats=n;position=0;});
-  for(int track=0;track<2;track++){final int t=track;
-   TextView label=new TextView(this);label.setText((track==0?"Click WAV":"English counting")+" — enabled beats");root.addView(label);
-   for(int row=0;row<2;row++){LinearLayout line=new LinearLayout(this);root.addView(line);
-    for(int col=0;col<8;col++){int index=row*8+col;CheckBox box=new CheckBox(this);box.setText(""+(index+1));pattern[t][index]=prefs.getBoolean("audio_v2:"+t+":"+index,true);box.setChecked(pattern[t][index]);line.addView(box,new LinearLayout.LayoutParams(0,64,1));box.setOnCheckedChangeListener((v,c)->pattern[t][index]=c);}
-   }
-  }
-  display=new TextView(this);display.setTextSize(64);display.setGravity(Gravity.CENTER);root.addView(display);
-  start=new Button(this);start.setText("Start");root.addView(start);start.setOnClickListener(v->{if(running)stop();else{running=true;position=0;next=SystemClock.uptimeMillis();getWindow().addFlags(128);start.setText("Stop");pulse.run();}});
-  start.setEnabled(false); start.setText("Loading audio…"); audio=new BeatAudio(this,()->{start.setEnabled(true);start.setText("Start");});
-  refresh();
- }
- void refresh(){tempo.setText(bpm+" BPM");}
- void stop(){running=false;handler.removeCallbacks(pulse);if(audio!=null)audio.stop();getWindow().clearFlags(128);if(start!=null)start.setText("Start");}
- protected void onPause(){super.onPause();stop();var edit=getPreferences(0).edit().putInt("bpm",bpm).putInt("beats",beats);for(int t=0;t<2;t++)for(int i=0;i<16;i++)edit.putBoolean("audio_v2:"+t+":"+i,pattern[t][i]);edit.apply();}
- protected void onDestroy(){stop();if(audio!=null)audio.release();super.onDestroy();}
-}
+package at.koan.metronom
 
+import android.app.Activity
+import android.media.AudioManager
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.view.Gravity
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.LinearLayout
+import android.widget.NumberPicker
+import android.widget.ScrollView
+import android.widget.SeekBar
+import android.widget.TextView
+
+class MainActivity : Activity() {
+    private val handler = Handler(Looper.getMainLooper())
+    private var bpm = 120
+    private var beats = 4
+    private var position = 0
+    private var next = 0L
+    private var tap = 0L
+    private var running = false
+    private val pattern = Array(2) { BooleanArray(16) }
+    private var audio: BeatAudio? = null
+    private lateinit var display: TextView
+    private lateinit var tempo: TextView
+    private lateinit var start: Button
+
+    private val pulse = object : Runnable {
+        override fun run() {
+            if (!running) return
+            display.text = (position + 1).toString()
+            audio?.beat(position, pattern[0][position], pattern[1][position])
+            position = (position + 1) % beats
+            next += 60_000L / bpm
+            handler.postAtTime(this, maxOf(next, SystemClock.uptimeMillis() + 1))
+        }
+    }
+
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        val prefs = getPreferences(MODE_PRIVATE)
+        bpm = prefs.getInt("bpm", 120)
+        beats = prefs.getInt("beats", 4)
+        volumeControlStream = AudioManager.STREAM_MUSIC
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(24, 48, 24, 24)
+            setOnApplyWindowInsetsListener { view, insets ->
+                view.setPadding(24, insets.systemWindowInsetTop + 24, 24, insets.systemWindowInsetBottom + 24)
+                insets
+            }
+        }
+        setContentView(ScrollView(this).apply { addView(root) })
+        root.addView(TextView(this).apply {
+            text = "Metronom"
+            textSize = 32f
+        })
+        tempo = TextView(this).apply { textSize = 24f }
+        root.addView(tempo)
+        val slider = SeekBar(this).apply {
+            max = 280
+            progress = bpm - 20
+        }
+        root.addView(slider)
+        slider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
+                bpm = progress + 20
+                refresh()
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
+            override fun onStopTrackingTouch(seekBar: SeekBar) = Unit
+        })
+        root.addView(Button(this).apply {
+            text = "Tap tempo"
+            setOnClickListener {
+                val now = SystemClock.elapsedRealtime()
+                val delta = now - tap
+                if (delta in 200L..3000L) slider.progress = (60_000L / delta).toInt() - 20
+                tap = now
+            }
+        })
+        root.addView(TextView(this).apply { text = "Beats per bar" })
+        root.addView(NumberPicker(this).apply {
+            minValue = 1
+            maxValue = 16
+            value = beats
+            setOnValueChangedListener { _, _, value ->
+                beats = value
+                position = 0
+            }
+        })
+        for (track in pattern.indices) {
+            root.addView(TextView(this).apply {
+                text = (if (track == 0) "Click WAV" else "English counting") + " — enabled beats"
+            })
+            for (row in 0 until 2) {
+                val line = LinearLayout(this)
+                root.addView(line)
+                for (col in 0 until 8) {
+                    val index = row * 8 + col
+                    pattern[track][index] = prefs.getBoolean("audio_v2:$track:$index", true)
+                    val box = CheckBox(this).apply {
+                        text = (index + 1).toString()
+                        isChecked = pattern[track][index]
+                        setOnCheckedChangeListener { _, checked -> pattern[track][index] = checked }
+                    }
+                    line.addView(box, LinearLayout.LayoutParams(0, 64, 1f))
+                }
+            }
+        }
+        display = TextView(this).apply {
+            textSize = 64f
+            gravity = Gravity.CENTER
+        }
+        root.addView(display)
+        start = Button(this).apply {
+            text = "Loading audio…"
+            isEnabled = false
+            setOnClickListener {
+                if (running) {
+                    stop()
+                } else {
+                    running = true
+                    position = 0
+                    next = SystemClock.uptimeMillis()
+                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    text = "Stop"
+                    pulse.run()
+                }
+            }
+        }
+        root.addView(start)
+        audio = BeatAudio(this) {
+            start.isEnabled = true
+            start.text = "Start"
+        }
+        refresh()
+    }
+
+    private fun refresh() {
+        tempo.text = "$bpm BPM"
+    }
+
+    private fun stop() {
+        running = false
+        handler.removeCallbacks(pulse)
+        audio?.stop()
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (::start.isInitialized) start.text = "Start"
+    }
+
+    override fun onPause() {
+        super.onPause()
+        stop()
+        val edit = getPreferences(MODE_PRIVATE).edit().putInt("bpm", bpm).putInt("beats", beats)
+        for (track in pattern.indices) {
+            for (index in pattern[track].indices) {
+                edit.putBoolean("audio_v2:$track:$index", pattern[track][index])
+            }
+        }
+        edit.apply()
+    }
+
+    override fun onDestroy() {
+        stop()
+        audio?.release()
+        super.onDestroy()
+    }
+}
