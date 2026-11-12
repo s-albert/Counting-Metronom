@@ -148,7 +148,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             visibility = View.GONE
         }
-        val indicatorSize = (28 * resources.displayMetrics.density).toInt()
+        val indicatorSize = (40 * resources.displayMetrics.density).toInt()
         downBeatIndicator = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(beatDisplay.currentTextColor)
@@ -170,6 +170,10 @@ class MainActivity : Activity() {
             if (totalHeight > 0) {
                 beatDisplay.minHeight = totalHeight
             }
+        }
+        val voiceNames = arrayOf("Female", "Male")
+        val voiceAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, voiceNames).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         }
         val soundNames = arrayOf("Click", "Wood", "Mokugyo")
         val soundAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, soundNames).apply {
@@ -205,13 +209,16 @@ class MainActivity : Activity() {
                 setPadding(0, 24, 0, 8)
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
 
-            if (currentTrack != 0) {
+            run {
                 val spinner = Spinner(this).apply {
-                    adapter = soundAdapter
-                    setSelection(clickSounds[currentTrack].coerceIn(0, soundNames.size - 1))
+                    contentDescription = if (currentTrack == 0) "Counting voice" else "Click sound"
+                    adapter = if (currentTrack == 0) voiceAdapter else soundAdapter
+                    val optionCount = if (currentTrack == 0) voiceNames.size else soundNames.size
+                    setSelection(clickSounds[currentTrack].coerceIn(0, optionCount - 1))
                     onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                         override fun onItemSelected(parent: AdapterView<*>?, view: View?, pos: Int, id: Long) {
                             clickSounds[currentTrack] = pos
+                            configureAudio()
                         }
                         override fun onNothingSelected(parent: AdapterView<*>?) = Unit
                     }

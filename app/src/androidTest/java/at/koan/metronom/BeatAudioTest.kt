@@ -11,7 +11,12 @@ import java.util.concurrent.TimeUnit
 /** Exercises the real packaged WAVs, JNI bridge and audio callback on a device. */
 class BeatAudioTest {
     @Test
-    fun playbackSurvivesBlockedUiAndRestarts() {
+    fun femalePlaybackSurvivesBlockedUiAndRestarts() = checkPlayback(0)
+
+    @Test
+    fun malePlaybackSurvivesBlockedUiAndRestarts() = checkPlayback(1)
+
+    private fun checkPlayback(voice: Int) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val loaded = CountDownLatch(1)
         var success = false
@@ -27,12 +32,17 @@ class BeatAudioTest {
         try {
             instrumentation.runOnMainSync {
                 audio.configure(120, 16, Array(3) { BooleanArray(16) { true } },
-                    BooleanArray(3) { true }, FloatArray(3) { 0f }, IntArray(3))
+                    BooleanArray(3) { true }, FloatArray(3) { 0.05f }, intArrayOf(voice, 0, 0))
                 assertTrue("Native stream did not start", audio.start())
                 // No handler or UI work can schedule beats during this interval.
                 SystemClock.sleep(1800)
                 val state = audio.displayState()
                 assertTrue("Audio clock stalled while UI was blocked: $state", state >= 0 && state shr 2 >= 1)
+                // Switching the voice while running must preserve the audio clock.
+                audio.configure(120, 16, Array(3) { BooleanArray(16) { true } },
+                    BooleanArray(3) { true }, FloatArray(3) { 0.05f }, intArrayOf(1 - voice, 0, 0))
+                SystemClock.sleep(600)
+                assertTrue(audio.displayState() shr 2 > state shr 2)
                 audio.stop()
                 assertEquals(-1, audio.displayState())
 

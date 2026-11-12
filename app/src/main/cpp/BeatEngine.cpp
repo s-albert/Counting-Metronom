@@ -21,7 +21,7 @@ struct Voice {
 };
 class Engine : public oboe::AudioStreamDataCallback {
 public:
-    std::array<Sample, 19> samples;
+    std::array<Sample, 35> samples;
     std::shared_ptr<oboe::AudioStream> stream;
     std::atomic<int> bpm{100}, beats{4};
     std::array<std::atomic<int>, 3> masks{}, sounds{};
@@ -136,7 +136,7 @@ public:
                     for (auto &voice : voices)
                         if (voice.sample >= 3 && voice.fade < 0) voice.fade = fadeFrames;
                     if (masks[0].load() & (1 << beat))
-                        play(beat + 3, volumes[0].load());
+                        play(beat + 3 + 16 * std::clamp(sounds[0].load(), 0, 1), volumes[0].load());
                 }
                 if (click)
                     play(std::clamp(sounds[track].load(), 0, 2), 0.8f * volumes[track].load());
@@ -196,12 +196,15 @@ JNIEXPORT jlong JNICALL Java_at_koan_metronom_BeatAudio_nativeCreate(JNIEnv *, j
 }
 JNIEXPORT void JNICALL Java_at_koan_metronom_BeatAudio_nativeLoad(
     JNIEnv *env, jobject, jlong handle, jint index, jfloatArray pcm, jint rate) {
-    if (index < 0 || index >= 19 || rate <= 0) return;
+    if (index < 0 || index >= 35 || rate <= 0) return;
     auto &sample = engine(handle)->samples[index];
     sample.rate = rate;
     sample.original.resize(env->GetArrayLength(pcm));
     env->GetFloatArrayRegion(pcm, 0, static_cast<jsize>(sample.original.size()), sample.original.data());
-    if (index == 18) engine(handle)->prepare();
+
+}
+JNIEXPORT void JNICALL Java_at_koan_metronom_BeatAudio_nativePrepare(JNIEnv *, jobject, jlong handle) {
+    engine(handle)->prepare();
 }
 JNIEXPORT void JNICALL Java_at_koan_metronom_BeatAudio_nativeConfigure(
     JNIEnv *env, jobject, jlong handle, jint bpm, jint beats,

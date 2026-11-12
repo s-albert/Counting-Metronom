@@ -25,7 +25,11 @@ internal class BeatAudio(context: Context, ready: (Boolean) -> Unit) {
                     R.raw.count_1, R.raw.count_2, R.raw.count_3, R.raw.count_4,
                     R.raw.count_5, R.raw.count_6, R.raw.count_7, R.raw.count_8,
                     R.raw.count_9, R.raw.count_10, R.raw.count_11, R.raw.count_12,
-                    R.raw.count_13, R.raw.count_14, R.raw.count_15, R.raw.count_16
+                    R.raw.count_13, R.raw.count_14, R.raw.count_15, R.raw.count_16,
+                    R.raw.male_count_1, R.raw.male_count_2, R.raw.male_count_3, R.raw.male_count_4,
+                    R.raw.male_count_5, R.raw.male_count_6, R.raw.male_count_7, R.raw.male_count_8,
+                    R.raw.male_count_9, R.raw.male_count_10, R.raw.male_count_11, R.raw.male_count_12,
+                    R.raw.male_count_13, R.raw.male_count_14, R.raw.male_count_15, R.raw.male_count_16
                 )
                 ids.forEachIndexed { index, id ->
                     val bytes = resources.openRawResource(id).use { it.readBytes() }
@@ -62,6 +66,7 @@ internal class BeatAudio(context: Context, ready: (Boolean) -> Unit) {
                     }
                     nativeLoad(engine, index, samples, rate)
                 }
+                nativePrepare(engine)
             } catch (_: Exception) {
                 if (engine != 0L) nativeDestroy(engine)
                 engine = 0L
@@ -101,6 +106,7 @@ internal class BeatAudio(context: Context, ready: (Boolean) -> Unit) {
     }
 
     private external fun nativeCreate(): Long
+    private external fun nativePrepare(handle: Long)
     private external fun nativeLoad(handle: Long, index: Int, samples: FloatArray, rate: Int)
     private external fun nativeConfigure(handle: Long, bpm: Int, beats: Int, masks: IntArray,
                                          volumes: FloatArray, sounds: IntArray)
