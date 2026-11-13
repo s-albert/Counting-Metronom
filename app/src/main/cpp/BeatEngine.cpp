@@ -131,7 +131,8 @@ public:
                 const int beat = step / 2;
                 const bool down = (step % 2) == 0;
                 const int track = down ? 1 : 2;
-                const bool click = (masks[track].load() & (1 << beat)) != 0;
+                const float clickGain = 0.8f * volumes[track].load();
+                const bool click = (masks[track].load() & (1 << beat)) != 0 && clickGain > 0;
                 if (down) {
                     for (auto &voice : voices)
                         if (voice.sample >= 3 && voice.fade < 0) voice.fade = fadeFrames;
@@ -139,7 +140,7 @@ public:
                         play(beat + 3 + 16 * std::clamp(sounds[0].load(), 0, 1), volumes[0].load());
                 }
                 if (click)
-                    play(std::clamp(sounds[track].load(), 0, 2), 0.8f * volumes[track].load());
+                    play(std::clamp(sounds[track].load(), 0, 2), clickGain);
                 const int state = (beat << 2) | (click ? (down ? 1 : 2) : 0);
                 // +1 reserves zero for an empty slot.
                 events[eventIndex++ % events.size()].store(
@@ -180,12 +181,24 @@ public:
             position = std::max<int64_t>(0, rendered.load() - stream->getBufferSizeInFrames());
         }
         uint64_t newest = 0;
+        int64_t newestFrame = 0;
         for (auto &event : events) {
             const auto packed = event.load(std::memory_order_acquire);
-            if (packed && static_cast<int64_t>((packed >> 8) - 1) <= position && packed > newest)
-                newest = packed;
+            if (packed) {
+                const int64_t eventFrame = static_cast<int64_t>((packed >> 8) - 1);
+                if (eventFrame <= position && packed > newest) {
+                    newest = packed;
+                    newestFrame = eventFrame;
+                }
+            }
         }
-        return newest ? static_cast<int>(newest & 255) : -1;
+        if (!newest) return -1;
+        int state = static_cast<int>(newest & 255);
+        const int64_t pulseFrames = static_cast<int64_t>(stream->getSampleRate() * 0.15);
+        if (position - newestFrame > pulseFrames) {
+            state &= ~3;
+        }
+        return state;
     }
 };
 Engine *engine(jlong handle) { return reinterpret_cast<Engine *>(handle); }
