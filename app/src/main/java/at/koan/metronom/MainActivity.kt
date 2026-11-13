@@ -17,7 +17,6 @@ import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.LinearLayout
-import android.widget.NumberPicker
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Spinner
@@ -39,7 +38,7 @@ class MainActivity : Activity() {
     private lateinit var downBeatIndicator: GradientDrawable
     private lateinit var upBeatIndicator: GradientDrawable
     private lateinit var beatsTitle: TextView
-    private lateinit var beatsPicker: NumberPicker
+    private lateinit var beatsSlider: SeekBar
     private lateinit var tempo: TextView
     private lateinit var start: Button
 
@@ -66,7 +65,7 @@ class MainActivity : Activity() {
         super.onCreate(state)
         val prefs = getPreferences(MODE_PRIVATE)
         bpm = prefs.getInt("bpm", 100).coerceIn(20, 200)
-        beats = prefs.getInt("beats", 4)
+        beats = prefs.getInt("beats", 4).coerceIn(1, 16)
         volumeControlStream = AudioManager.STREAM_MUSIC
 
         val root = LinearLayout(this).apply {
@@ -127,21 +126,24 @@ class MainActivity : Activity() {
             }
         })
         beatsTitle = TextView(this).apply {
-            text = "Beats per Bar"
             textSize = 20f
             setTypeface(null, Typeface.BOLD)
             setPadding(0, 24, 0, 8)
         }
         root.addView(beatsTitle)
-        beatsPicker = NumberPicker(this).apply {
-            minValue = 1
-            maxValue = 16
-            value = beats
-            setOnValueChangedListener { _, _, value ->
-                beats = value
-            }
+        beatsSlider = SeekBar(this).apply {
+            max = 15
+            progress = (beats - 1).coerceIn(0, 15)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
+                    beats = progress + 1
+                    refresh()
+                }
+                override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
+                override fun onStopTrackingTouch(seekBar: SeekBar) = Unit
+            })
         }
-        root.addView(beatsPicker)
+        root.addView(beatsSlider)
         beatDisplay = TextView(this).apply {
             textSize = 120f
             setTypeface(null, Typeface.BOLD)
@@ -165,8 +167,8 @@ class MainActivity : Activity() {
         beatDisplay.compoundDrawablePadding = (16 * resources.displayMetrics.density).toInt()
         beatDisplay.setCompoundDrawables(downBeatIndicator, null, upBeatIndicator, null)
         root.addView(beatDisplay)
-        beatsPicker.post {
-            val totalHeight = beatsTitle.height + beatsPicker.height
+        beatsSlider.post {
+            val totalHeight = beatsTitle.height + beatsSlider.height
             if (totalHeight > 0) {
                 beatDisplay.minHeight = totalHeight
             }
@@ -277,7 +279,7 @@ class MainActivity : Activity() {
                     text = "Stop"
                     setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_stop, 0, 0, 0)
                     beatsTitle.visibility = View.GONE
-                    beatsPicker.visibility = View.GONE
+                    beatsSlider.visibility = View.GONE
                     beatDisplay.visibility = View.VISIBLE
                     pulse.run()
                 }
@@ -298,6 +300,9 @@ class MainActivity : Activity() {
 
     private fun refresh() {
         tempo.text = "$bpm BPM"
+        if (::beatsTitle.isInitialized) {
+            beatsTitle.text = "$beats Beats per Bar"
+        }
     }
 
     private fun stop() {
@@ -310,7 +315,7 @@ class MainActivity : Activity() {
             start.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_play, 0, 0, 0)
         }
         if (::beatsTitle.isInitialized) beatsTitle.visibility = View.VISIBLE
-        if (::beatsPicker.isInitialized) beatsPicker.visibility = View.VISIBLE
+        if (::beatsSlider.isInitialized) beatsSlider.visibility = View.VISIBLE
         if (::beatDisplay.isInitialized) beatDisplay.visibility = View.GONE
     }
 
