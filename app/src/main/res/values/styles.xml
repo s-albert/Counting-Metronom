@@ -2,9 +2,14 @@
     <style name="AppTheme" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:colorAccent">#B8CEAD</item>
+        <item name="android:buttonStyle">@style/AppButton</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowBackground">#121914</item>
         <item name="android:navigationBarColor">#121914</item>
+    </style>
+
+    <style name="AppButton" parent="android:style/Widget.Material.Button">
+        <item name="android:background">@drawable/button_background</item>
     </style>
 </resources>
