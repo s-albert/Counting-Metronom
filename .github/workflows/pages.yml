@@ -27,7 +27,7 @@ jobs:
       run:
         working-directory: web
     env:
-      BASE_PATH: /Counting-Metronom/
+      BASE_PATH: /Counting-Metronome/
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -18,10 +18,10 @@ npm run test:e2e
 
 Browser tests require `npx playwright install chromium` once and a production build. To use an already installed Microsoft Edge, set `BROWSER_CHANNEL=msedge`. Playwright starts and stops its own preview server on port 4173. `npm run test:e2e` tests the most recent build.
 
-For HTTPS deployment under a subpath, set `BASE_PATH` before building to the path with leading and trailing slashes, e.g. `/Counting-Metronom/`. Serve the entire `dist/` directory, including the service worker and audio files, from that path. The default is `/`. For example, in PowerShell:
+For HTTPS deployment under a subpath, set `BASE_PATH` before building to the path with leading and trailing slashes, e.g. `/Counting-Metronome/`. Serve the entire `dist/` directory, including the service worker and audio files, from that path. The default is `/`. For example, in PowerShell:
 
 ```powershell
-$env:BASE_PATH='/Counting-Metronom/'
+$env:BASE_PATH='/Counting-Metronome/'
 npm run build
 npm run preview
 ```
@@ -30,7 +30,7 @@ For a subpath browser test, use the same `BASE_PATH` for both build and `npm run
 
 ## GitHub Pages
 
-The [Pages workflow](../.github/workflows/pages.yml) builds and tests changes to `web/` on pushes and pull requests targeting `develop`. Successful pushes deploy to [s-albert.github.io/Counting-Metronom/](https://s-albert.github.io/Counting-Metronom/) using the `/Counting-Metronom/` base path. Set the repository's Pages source to **GitHub Actions**. The workflow also declares `workflow_dispatch`; GitHub exposes manual runs only when the workflow exists on the default branch.
+The [Pages workflow](../.github/workflows/pages.yml) builds and tests changes to `web/` on pushes and pull requests targeting `develop`. Successful pushes deploy to [s-albert.github.io/Counting-Metronome/](https://s-albert.github.io/Counting-Metronome/) using the `/Counting-Metronome/` base path. Set the repository's Pages source to **GitHub Actions**. The workflow also declares `workflow_dispatch`; GitHub exposes manual runs only when the workflow exists on the default branch.
 
 ## Install, offline use and data
 
