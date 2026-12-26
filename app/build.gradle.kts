@@ -3,10 +3,10 @@ plugins {
 }
 
 android {
-    namespace = "at.koan.metronom"
+    namespace = "at.koan.metronome"
     compileSdk = 36
     defaultConfig {
-        applicationId = "at.koan.metronom"
+        applicationId = "at.koan.metronome"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

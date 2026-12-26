@@ -30,7 +30,7 @@ Each word is synthesized separately into its own WAV.
 Synthesis settings: length_scale 0.7, noise_scale 0.4, noise_w 0.5,
 sentence_silence 0. Use --json-input with one object per line containing
 text and output_file fields. Save the unprocessed recordings as
-metronom-count-1.wav through metronom-count-16.wav in the system temp folder.
+metronome-count-1.wav through metronome-count-16.wav in the system temp folder.
 
 Run tools/Prepare-CountingVoice.ps1 to validate all 16 inputs, remove leading
 and trailing silence, match levels and apply a 2 ms boundary fade.

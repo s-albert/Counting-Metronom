@@ -2,14 +2,14 @@
 
 ## Purpose
 
-Counting Metronom is an Android practice tool that provides a configurable tempo, meter, spoken beat counting, and separate downbeat and upbeat sounds. The user can create rhythmic patterns, keep the display awake during playback, and save or restore settings as a JSON document.
+Counting Metronome is an Android practice tool that provides a configurable tempo, meter, spoken beat counting, and separate downbeat and upbeat sounds. The user can create rhythmic patterns, keep the display awake during playback, and save or restore settings as a JSON document.
 
 ## Platform and identity
 
-- Android application ID and namespace: `at.koan.metronom`
+- Android application ID and namespace: `at.koan.metronome`
 - Minimum Android API: 26
 - Target and compile API: 36
-- App label: Metronom
+- App label: Metronome
 - The launcher opens the single `MainActivity`.
 - The app uses no Android permissions in its manifest and has no declared network feature.
 

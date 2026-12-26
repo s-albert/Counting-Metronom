@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react(), VitePWA({
     registerType: 'prompt',
     manifest: {
-      id: './', name: 'Counting Metronom', short_name: 'Metronom',
+      id: './', name: 'Counting Metronome', short_name: 'Metronome',
       description: 'An offline metronome with spoken counting and rhythm patterns.',
       start_url: './', scope: './', display: 'standalone',
       background_color: '#101c25', theme_color: '#101c25',

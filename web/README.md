@@ -1,4 +1,4 @@
-# Counting Metronom PWA
+# Counting Metronome PWA
 
 React/TypeScript browser version of the Android metronome. The Android app remains available separately.
 

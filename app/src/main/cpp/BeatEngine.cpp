@@ -204,10 +204,10 @@ public:
 Engine *engine(jlong handle) { return reinterpret_cast<Engine *>(handle); }
 }
 extern "C" {
-JNIEXPORT jlong JNICALL Java_at_koan_metronom_BeatAudio_nativeCreate(JNIEnv *, jobject) {
+JNIEXPORT jlong JNICALL Java_at_koan_metronome_BeatAudio_nativeCreate(JNIEnv *, jobject) {
     return reinterpret_cast<jlong>(new Engine());
 }
-JNIEXPORT void JNICALL Java_at_koan_metronom_BeatAudio_nativeLoad(
+JNIEXPORT void JNICALL Java_at_koan_metronome_BeatAudio_nativeLoad(
     JNIEnv *env, jobject, jlong handle, jint index, jfloatArray pcm, jint rate) {
     if (index < 0 || index >= 35 || rate <= 0) return;
     auto &sample = engine(handle)->samples[index];
@@ -216,10 +216,10 @@ JNIEXPORT void JNICALL Java_at_koan_metronom_BeatAudio_nativeLoad(
     env->GetFloatArrayRegion(pcm, 0, static_cast<jsize>(sample.original.size()), sample.original.data());
 
 }
-JNIEXPORT void JNICALL Java_at_koan_metronom_BeatAudio_nativePrepare(JNIEnv *, jobject, jlong handle) {
+JNIEXPORT void JNICALL Java_at_koan_metronome_BeatAudio_nativePrepare(JNIEnv *, jobject, jlong handle) {
     engine(handle)->prepare();
 }
-JNIEXPORT void JNICALL Java_at_koan_metronom_BeatAudio_nativeConfigure(
+JNIEXPORT void JNICALL Java_at_koan_metronome_BeatAudio_nativeConfigure(
     JNIEnv *env, jobject, jlong handle, jint bpm, jint beats,
     jintArray masks, jfloatArray volumes, jintArray sounds) {
     auto *e = engine(handle);
@@ -236,16 +236,16 @@ JNIEXPORT void JNICALL Java_at_koan_metronom_BeatAudio_nativeConfigure(
         e->volumes[i].store(v[i]);
     }
 }
-JNIEXPORT jboolean JNICALL Java_at_koan_metronom_BeatAudio_nativeStart(JNIEnv *, jobject, jlong handle) {
+JNIEXPORT jboolean JNICALL Java_at_koan_metronome_BeatAudio_nativeStart(JNIEnv *, jobject, jlong handle) {
     return engine(handle)->start();
 }
-JNIEXPORT void JNICALL Java_at_koan_metronom_BeatAudio_nativeStop(JNIEnv *, jobject, jlong handle) {
+JNIEXPORT void JNICALL Java_at_koan_metronome_BeatAudio_nativeStop(JNIEnv *, jobject, jlong handle) {
     engine(handle)->stop();
 }
-JNIEXPORT jint JNICALL Java_at_koan_metronom_BeatAudio_nativeDisplay(JNIEnv *, jobject, jlong handle) {
+JNIEXPORT jint JNICALL Java_at_koan_metronome_BeatAudio_nativeDisplay(JNIEnv *, jobject, jlong handle) {
     return engine(handle)->display();
 }
-JNIEXPORT void JNICALL Java_at_koan_metronom_BeatAudio_nativeDestroy(JNIEnv *, jobject, jlong handle) {
+JNIEXPORT void JNICALL Java_at_koan_metronome_BeatAudio_nativeDestroy(JNIEnv *, jobject, jlong handle) {
     delete engine(handle);
 }
 }

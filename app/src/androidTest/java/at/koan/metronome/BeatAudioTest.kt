@@ -1,4 +1,4 @@
-package at.koan.metronom
+package at.koan.metronome
 
 import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry

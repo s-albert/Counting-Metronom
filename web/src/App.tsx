@@ -145,7 +145,7 @@ function App() {
   }
 
   return <div className="app-shell">
-    <header><h1>Metronom</h1><strong className="tempo">{settings.bpm} BPM</strong></header>
+    <header><h1>Metronome</h1><strong className="tempo">{settings.bpm} BPM</strong></header>
     <main>
       <label className="slider-label" htmlFor="tempo">Tempo <span>{settings.bpm} BPM</span></label>
       <input id="tempo" aria-label="Tempo" type="range" min="20" max="200" value={settings.bpm} onChange={event => update({ ...settings, bpm: Number(event.target.value) })} />
@@ -195,7 +195,7 @@ function App() {
     </main>
     <div className="transport"><button className="start" disabled={!ready || starting} onClick={() => playing ? stop() : void start()}>{loadingError ? 'Audio loading failed' : !ready ? 'Loading audio…' : starting ? 'Starting…' : playing ? 'Stop' : 'Start'}</button></div>
     {info && <dialog ref={dialog} onClose={() => setInfo(false)} aria-labelledby="info-title">
-      <h2 id="info-title">Metronom</h2><img src={`${import.meta.env.BASE_URL}artwork.png`} alt="" />
+      <h2 id="info-title">Metronome</h2><img src={`${import.meta.env.BASE_URL}artwork.png`} alt="" />
       <p>Web version {version}</p><p>Settings stay on this device. Export a backup before clearing site data. To transfer Android settings, export them there and load the JSON file here.</p>
       <p>Playback requires an awake, visible page. Browser interruptions may stop audio.</p>
       <form method="dialog"><button>Close</button></form>

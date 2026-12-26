@@ -6,11 +6,11 @@ param(
 $ErrorActionPreference = "Stop"
 
 # Offline asset processing only: no application source files are modified.
-# Piper inputs: metronom-count-1.wav through metronom-count-16.wav.
+# Piper inputs: metronome-count-1.wav through metronome-count-16.wav.
 # Validate every recording before publishing any replacement.
 $recordings = @()
 foreach ($number in 1..16) {
-    $path = Join-Path $InputDirectory "metronom-count-$number.wav"
+    $path = Join-Path $InputDirectory "metronome-count-$number.wav"
     $reader = [IO.BinaryReader]::new([IO.File]::OpenRead($path))
     try {
         if ([Text.Encoding]::ASCII.GetString($reader.ReadBytes(4)) -ne "RIFF") { throw "Invalid WAV: $path" }

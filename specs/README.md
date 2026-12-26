@@ -1,4 +1,4 @@
-# Counting Metronom specifications
+# Counting Metronome specifications
 
 These documents describe the behavior and implementation visible in the current Android project.
 

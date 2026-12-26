@@ -15,5 +15,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Counting-Metronom"
+rootProject.name = "Counting-Metronome"
 include(":app")

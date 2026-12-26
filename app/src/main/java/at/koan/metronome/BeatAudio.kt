@@ -1,4 +1,4 @@
-package at.koan.metronom
+package at.koan.metronome
 
 import android.content.Context
 import android.os.Handler
@@ -116,6 +116,6 @@ internal class BeatAudio(context: Context, ready: (Boolean) -> Unit) {
     private external fun nativeDestroy(handle: Long)
 
     companion object {
-        init { System.loadLibrary("metronom") }
+        init { System.loadLibrary("metronome") }
     }
 }

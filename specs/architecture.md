@@ -46,7 +46,7 @@ The beat clock advances on alternating half-beat events. At each downbeat it can
 ## Build configuration
 
 - Root Gradle project includes the `app` module.
-- Android namespace/application ID: `at.koan.metronom`.
+- Android namespace/application ID: `at.koan.metronome`.
 - Android compile/target SDK: 36; minimum SDK: 26.
 - Java compatibility: 17.
 - Native build uses CMake 3.22.1 and the Oboe Prefab package (`com.google.oboe:oboe:1.11.0`).

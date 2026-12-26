@@ -1,4 +1,4 @@
-package at.koan.metronom
+package at.koan.metronome
 
 import android.app.Activity
 import android.app.AlertDialog
@@ -114,7 +114,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         headerRow.addView(TextView(this).apply {
-            text = "Metronom"
+            text = "Metronome"
             textSize = 32f
             setTypeface(null, Typeface.BOLD)
         }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
