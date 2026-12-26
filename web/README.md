@@ -28,6 +28,10 @@ npm run preview
 
 For a subpath browser test, use the same `BASE_PATH` for both build and `npm run test:e2e`. Production must use HTTPS. No backend or account is required.
 
+## GitHub Pages
+
+The [Pages workflow](../.github/workflows/pages.yml) builds and tests changes to `web/` on pushes and pull requests targeting `develop`. Successful pushes deploy to [s-albert.github.io/Counting-Metronom/](https://s-albert.github.io/Counting-Metronom/) using the `/Counting-Metronom/` base path. Set the repository's Pages source to **GitHub Actions**. The workflow also declares `workflow_dispatch`; GitHub exposes manual runs only when the workflow exists on the default branch.
+
 ## Install, offline use and data
 
 Visit once online and allow the page and audio files to finish loading. After the service worker is active, the app can be reopened offline. In Android Chrome use the browser's install/add-to-home-screen command. In iOS Safari use Share → Add to Home Screen; available wording and browser support vary by OS version. Updates can be installed from the in-app prompt when playback is stopped.
@@ -38,4 +42,4 @@ Settings are stored locally in the current browser and can be lost when site dat
 
 Audio starts only after a user gesture and runs on the browser audio-rendering thread. Keep the app visible and the screen awake. Playback stops on observable page hiding or audio interruption and must be started again; browsers may suspend or freeze pages without timely notification. Screen wake lock is best effort. Wireless devices and browser latency can delay audio and visual indicators.
 
-The PWA has not yet been released: real Android Chrome and iOS Safari tab/home-screen testing, bidirectional Android file testing, and physical audio timing measurements against agreed thresholds remain necessary. Desktop browser tests and render-clock simulations are not a substitute. See [the migration plan](../specs/PWA-migration.md) for the complete release checks. Audio samples and provenance are described in [COUNTING-VOICE.md](../tools/COUNTING-VOICE.md).
+Real Android Chrome and iOS Safari tab/home-screen testing, bidirectional Android file testing, and physical audio timing measurements against agreed thresholds remain necessary before considering the migration complete. Desktop browser tests and render-clock simulations are not a substitute. See [the migration plan](../specs/PWA-migration.md) for the complete release checks. Audio samples and provenance are described in [COUNTING-VOICE.md](../tools/COUNTING-VOICE.md).
